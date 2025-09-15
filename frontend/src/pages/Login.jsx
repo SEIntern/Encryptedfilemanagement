@@ -1,91 +1,78 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
-import { useAuth } from '../context/AuthContext';
-import { jwtDecode } from 'jwt-decode';
+import { useState } from "react";
+import { useAuthStore } from "../store/useAuthStore";
+import { useNavigate } from "react-router-dom";
 
-export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const { login } = useAuth();
+const Login = () => {
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const { login, isLoggingIn } = useAuthStore();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    try {
-      const res = await axios.post('http://localhost:5000/api/auth/login', { email, password });
-      
-      // Save token in context
-      login(res.data.token);
-
-      // Decode token to check role
-      const decoded = jwtDecode(res.data.token);
-      console.log(decoded);
-      if (decoded.role === "manager") {
-        navigate('/manager-dashboard');
-      } else {
-        navigate('/dashboard');
-      }
-
-    } catch (err) {
-      setError(err.response?.data?.message || 'Login failed');
+    const success = await login(formData);
+    if (success) {
+      navigate("/dashboard"); // ya jis page pe bhejna hai
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-500 via-yellow-700 to-pink-500">
-      <form onSubmit={handleSubmit} className="bg-white p-10 rounded-2xl shadow-xl w-96">
-        <h2 className="text-3xl font-extrabold mb-8 text-center text-blue-700">Sign In</h2>
+    <div className="flex items-center justify-center min-h-screen bg-black px-4">
+      <div className="bg-white/10 backdrop-blur-lg p-8 rounded-2xl shadow-2xl w-full max-w-md border border-white/20">
+        <h2 className="text-3xl font-extrabold mb-6 text-center text-white drop-shadow">
+          Welcome Back 👋
+        </h2>
 
-        {error && <div className="mb-4 text-red-500 text-center font-semibold">{error}</div>}
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="block text-sm font-medium text-gray-200 mb-1">
+              Email Address
+            </label>
+            <input
+              type="email"
+              placeholder="Enter your email"
+              value={formData.email}
+              onChange={(e) =>
+                setFormData({ ...formData, email: e.target.value })
+              }
+              className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:outline-none text-gray-900"
+              required
+            />
+          </div>
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          className="w-full mb-4 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-          required
-        />
+          <div>
+            <label className="block text-sm font-medium text-gray-200 mb-1">
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={(e) =>
+                setFormData({ ...formData, password: e.target.value })
+              }
+              className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:outline-none text-gray-900"
+              required
+            />
+          </div>
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          className="w-full mb-2 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-          required
-        />
+          <button
+            type="submit"
+            disabled={isLoggingIn}
+            className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold text-lg shadow-md hover:bg-blue-700 transition-all duration-300 disabled:opacity-50"
+          >
+            {isLoggingIn ? "Logging in..." : "Login"}
+          </button>
+        </form>
 
-        {/*  Forgot password link */}
-        <div className="text-right mb-4">
-          <Link to="/forgot-password" className="text-sm text-blue-600 hover:underline">
-            Forgot password?
-          </Link>
-        </div>
-
-        <button
-          type="submit"
-          className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition"
-        >
-          Login
-        </button>
-
-        <div className="mt-6 text-center text-sm text-gray-600">
-          Don't have an account?{' '}
-          <Link to="/signup" className="text-blue-600 hover:underline font-semibold">
+        <p className="mt-6 text-center text-gray-300 text-sm">
+          Don’t have an account?{" "}
+          <a href="/signup" className="text-blue-400 hover:underline">
             Sign up
-          </Link>
-          <br />
-          <span className="block mt-2">
-            <Link to="/admin-login" className="text-red-600 hover:underline font-semibold">
-              Admin Login
-            </Link>
-          </span>
-        </div>
-      </form>
+          </a>
+        </p>
+      </div>
     </div>
   );
-}
+};
+
+export default Login;
