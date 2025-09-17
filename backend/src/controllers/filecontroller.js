@@ -2,7 +2,13 @@ import { v2 as cloudinary } from "cloudinary";
 import User from "../models/User.js";
 import File from "../models/File.js";
 import AdminKey from "../models/AdminKey.js";
+import dotenv from "dotenv";
+dotenv.config();
 
+
+// console.log("CLOUDINARY_CLOUD_NAME:", process.env.CLOUDINARY_CLOUD_NAME);
+// console.log("CLOUDINARY_API_KEY:", process.env.CLOUDINARY_API_KEY);
+// console.log("CLOUDINARY_API_SECRET:", process.env.CLOUDINARY_API_SECRET);
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -12,6 +18,13 @@ cloudinary.config({
 
 
 export const uploadFile = async (req, res) => {
+  // console.log("req.file:", req.file);
+  // console.log("req.body:", req.body);
+  // console.log("cloud name:", process.env.CLOUDINARY_CLOUD_NAME);
+  // console.log("api key:", process.env.CLOUDINARY_API_KEY);
+  // console.log("api secret:", process.env.CLOUDINARY_API_SECRET);
+  
+
   const { originalname, buffer } = req.file;
   const { iv, encryptionKey } = req.body;
 
@@ -66,9 +79,12 @@ export const uploadFile = async (req, res) => {
 
 export const getUserFiles = async (req, res) => {
   try {
+    console.log("Fetching files for user ID:", req.user.id);
     const files = await File.find({ owner: req.user.id }).sort({ createdAt: -1 });
+    console.log("Files found:", files);
     res.json(files);
   } catch (err) {
+    console.error("Error fetching user files:", err);
     res.status(500).json({ message: 'Server error' });
   }
 }

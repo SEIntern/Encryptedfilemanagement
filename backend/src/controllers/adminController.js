@@ -59,12 +59,12 @@ export const adminlogin = async (req, res) => {
 
     // Only approved admin get tokens
     const token = jwt.sign(
-      { id: admin._id, email: admin.email, role: admin.role, status: admin.status},
+      { id: admin._id, email: admin.email, role: admin.role, status: admin.status, payment: admin.payment }, // Added payment to token
       process.env.JWT_SECRET,
       { expiresIn: "30d" }
     );
 
-    res.json({ token });
+    res.json({ token, admin: { id: admin._id, email: admin.email, role: admin.role, status: admin.status, payment: admin.payment } }); // Return admin object
   } catch (err) {
     console.error("admin Login error:", err);
     res.status(500).json({ message: "admin Server error" });

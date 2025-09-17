@@ -1,8 +1,21 @@
 import mongoose from 'mongoose';
 
 const userSchema = new mongoose.Schema({
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true }, 
+  name: {
+    type: String,
+    required: true,
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+    lowercase: true,
+    trim: true,
+  },
+  password: {
+    type: String,
+    required: true,
+  },
   role: {
     type: String,
     enum: ['user', 'manager'],
@@ -11,14 +24,25 @@ const userSchema = new mongoose.Schema({
   status: {
     type: String,
     enum: ['pending', 'approved', 'rejected'],
-    default: 'pending', 
+    default: 'pending',
   },
   managerEmail: {
     type: String,
-    default: 'admin',
-    required: true   
-  },
-  createdAt: { type: Date, default: Date.now },
+    required: function() {
+      return this.role === 'user';
+    },
+    validate: {
+      validator: function(value) {
+        if (this.role === "user") {
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        }
+        return true;
+      },
+      message: props => `${props.value} is not a valid email!`
+    }
+  }
+}, {
+  timestamps: true, 
 });
 
 export default mongoose.model('User', userSchema);

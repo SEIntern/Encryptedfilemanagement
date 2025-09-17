@@ -4,8 +4,7 @@ import nodemailer from 'nodemailer';
 import dotenv from 'dotenv';
 dotenv.config();
 
-
-export const SAlogin = async (req, res) => {
+export const SuperAdminlogin = async (req, res) => {
   const { email, password } = req.body;
 
   if (
@@ -78,3 +77,14 @@ export const AdminSignUpRequest = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+export const getAllAdmins = async (req, res) => {
+  try {
+    const admins = await Admin.find({}); // Fetch all admins
+    res.json(admins);
+  } catch (err) {
+    console.error("Error fetching admins:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};
+

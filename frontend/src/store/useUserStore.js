@@ -4,11 +4,11 @@ import toast from "react-hot-toast";
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api', 
+  baseURL: 'http://localhost:5000/api',
 });
 
 
-export const useAuthStore = create((set, get) => ({
+export const useUserStore = create((set, get) => ({
   // ---------- STATES ----------
   authUser: null,
   token: localStorage.getItem("token") || null,
@@ -43,7 +43,7 @@ export const useAuthStore = create((set, get) => ({
     } catch (error) {
       localStorage.removeItem("token");
       localStorage.removeItem("role");
-      set({ error: error.response?.data?.message || "Auth check failed" });
+      set({ authUser: null, token: null, role: null });
     } finally {
       set({ isCheckingAuth: false });
     }
@@ -65,29 +65,31 @@ export const useAuthStore = create((set, get) => ({
     }
   },
 
- login: async (data) => {
-  set({ isLoggingIn: true, error: null });
-  try {
-    const res = await api.post("/auth/login", data);
+  login: async (data) => {
+    set({ isLoggingIn: true, error: null });
+    try {
+      const res = await api.post("/auth/login", data);
 
-    // Sirf token store karo
-    set({
-      token: res.data.token,
-    });
+      set({
+        token: res.data.token,
+        authUser: res.data.user,
+        role: res.data.user.role,
+      });
 
-    localStorage.setItem("token", res.data.token);
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("role", res.data.user.role);
 
-    toast.success("Login successful");
-    return true;
-  } catch (error) {
-    const message = error.response?.data?.message || "Login failed";
-    set({ error: message });
-    toast.error(message);
-    return false;
-  } finally {
-    set({ isLoggingIn: false });
-  }
-},
+      toast.success("Login successful");
+      return { success: true, role: res.data.user.role };
+    } catch (error) {
+      const message = error.response?.data?.message || "Login failed";
+      set({ error: message });
+      toast.error(message);
+      return { success: false, role: null };
+    } finally {
+      set({ isLoggingIn: false });
+    }
+  },
 
   logout: () => {
     set({ authUser: null, token: null, role: null });
@@ -133,4 +135,6 @@ export const useAuthStore = create((set, get) => ({
       set({ isChangingPassword: false });
     }
   },
+
+
 }));
